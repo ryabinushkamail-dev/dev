@@ -1,0 +1,100 @@
+﻿@model List<SignalCore.Models.LineCounter>
+
+@{
+    ViewData["Title"] = "Счётчики на линиях";
+}
+
+<h1> @ViewData["Title"]</h1>
+
+@if (!string.IsNullOrEmpty(ViewBag.Admin))
+{
+
+    <p>
+        <a asp-action="Create">Добавить показания</a>
+    </p>
+    <table class="table table-hover counterTable">
+        <colgroup>
+            <col>
+            <col>
+            <col>
+            <col>
+            <col>
+            <col>
+        </colgroup>
+        <thead>
+        <tr>
+            <th>
+                Дата
+            </th>
+            <th>
+                1
+            </th>
+            <th>
+                2
+            </th>
+            <th>
+                4
+            </th>
+            <th>
+                5
+            </th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+
+        @for (var i = Model.Count(); i != 0; i--)
+        {
+            var item = Model[i - 1];
+
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.date)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.line1)
+
+                    @if (i > 1)
+                    {
+                        <br/>
+                        <span>[@(item.line1 - Model[i - 2].line1)]</span>
+                    }
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.line2)
+                    @if (i > 1)
+                    {
+                        <br/>
+                        <span>[@(item.line2 - Model[i - 2].line2)]</span>
+                    }
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.line3)
+                    @if (i > 1)
+                    {
+                        <br/>
+                        <span>[@(item.line3 - Model[i - 2].line3)]</span>
+                    }
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.line4)
+                    @if (i > 1)
+                    {
+                        <br/>
+                        <span>[@(item.line4 - Model[i - 2].line4)]</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.id">Изменить</a> |
+                    @*<a asp-action="Details" asp-route-id="@item.id">Details</a> |*@
+                    <a asp-action="Delete" asp-route-id="@item.id">Удалить</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Эта страница доступна только администратору</p>
+}
