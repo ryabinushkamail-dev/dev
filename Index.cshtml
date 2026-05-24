@@ -1,17 +1,94 @@
 ﻿@model List<SignalCore.Models.LineCounter>
+@using System.Text.Json
 
 @{
     ViewData["Title"] = "Счётчики на линиях";
+
+    var lastMonth = (Model ?? new List<SignalCore.Models.LineCounter>())
+        .Where(x => x.date >= DateTime.Now.AddMonths(-1))
+        .OrderBy(x => x.date)
+        .ToList();
+
+    var chartLabels = JsonSerializer.Serialize(lastMonth.Select(x => x.date.ToString("dd.MM")));
+    var chartLine1 = JsonSerializer.Serialize(lastMonth.Select(x => x.line1));
+    var chartLine2 = JsonSerializer.Serialize(lastMonth.Select(x => x.line2));
+    var chartLine3 = JsonSerializer.Serialize(lastMonth.Select(x => x.line3));
+    var chartLine4 = JsonSerializer.Serialize(lastMonth.Select(x => x.line4));
 }
 
 <h1> @ViewData["Title"]</h1>
 
 @if (!string.IsNullOrEmpty(ViewBag.Admin))
 {
-
     <p>
         <a asp-action="Create">Добавить показания</a>
     </p>
+
+    @if (lastMonth.Count > 0)
+    {
+        <div class="counterChartWrapper" style="max-width: 900px; margin: 0 auto 24px; padding: 16px; background: #fff; border: 1px solid #e3e6ea; border-radius: 8px;">
+            <h4 style="text-align: center; margin-bottom: 12px;">Показания за последний месяц</h4>
+            <canvas id="counterChart"></canvas>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            (function () {
+                var ctx = document.getElementById('counterChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: @Html.Raw(chartLabels),
+                        datasets: [
+                            {
+                                label: 'Линия 1',
+                                data: @Html.Raw(chartLine1),
+                                borderColor: 'rgb(75, 130, 220)',
+                                backgroundColor: 'rgba(75, 130, 220, 0.1)',
+                                tension: 0.3,
+                                fill: false
+                            },
+                            {
+                                label: 'Линия 2',
+                                data: @Html.Raw(chartLine2),
+                                borderColor: 'rgb(220, 90, 90)',
+                                backgroundColor: 'rgba(220, 90, 90, 0.1)',
+                                tension: 0.3,
+                                fill: false
+                            },
+                            {
+                                label: 'Линия 4',
+                                data: @Html.Raw(chartLine3),
+                                borderColor: 'rgb(90, 180, 110)',
+                                backgroundColor: 'rgba(90, 180, 110, 0.1)',
+                                tension: 0.3,
+                                fill: false
+                            },
+                            {
+                                label: 'Линия 5',
+                                data: @Html.Raw(chartLine4),
+                                borderColor: 'rgb(230, 170, 60)',
+                                backgroundColor: 'rgba(230, 170, 60, 0.1)',
+                                tension: 0.3,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top' }
+                        },
+                        scales: {
+                            y: { title: { display: true, text: 'Показания' } },
+                            x: { title: { display: true, text: 'Дата' } }
+                        }
+                    }
+                });
+            })();
+        </script>
+    }
     <table class="table table-hover counterTable">
         <colgroup>
             <col>
